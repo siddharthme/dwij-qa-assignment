@@ -1,0 +1,20 @@
+[
+  {
+    "case_id": "standard_user_sees_products",
+    "username": "standard_user",
+    "password": null,
+    "expected_error": null
+  },
+  {
+    "case_id": "locked_out_user_is_blocked",
+    "username": "locked_out_user",
+    "password": null,
+    "expected_error": "Epic sadface: Sorry, this user has been locked out."
+  },
+  {
+    "case_id": "wrong_password_is_rejected",
+    "username": "standard_user",
+    "password": "wrong_password",
+    "expected_error": "Epic sadface: Username and password do not match any user in this service"
+  }
+]
