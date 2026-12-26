@@ -80,6 +80,18 @@ def test_number_and_text_are_different():
     assert len(result.mismatched) == 1
 
 
+def test_underscored_code_is_not_a_number():
+    result = compare_records(
+        [row("P1", holder="1_000")], [row("P1", holder="1000")], key="policy_id"
+    )
+    assert result.mismatched == [FieldMismatch("P1", "holder", "1_000", "1000")]
+
+
+def test_true_and_one_are_different():
+    result = compare_records([row("P1", status=True)], [row("P1", status=1)], key="policy_id")
+    assert result.mismatched == [FieldMismatch("P1", "status", True, 1)]
+
+
 def test_keys_match_regardless_of_spaces_and_case():
     result = compare_records([row("P1001")], [row(" p1001 ")], key="policy_id")
     assert not result.has_differences

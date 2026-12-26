@@ -54,12 +54,22 @@ def normalise(value: Any) -> Any:
 
 
 def _to_number(text: str) -> Decimal | None:
+    if "_" in text:  # Decimal("1_000") is valid Python, but in data it is a code, not 1000
+        return None
     try:
         number = Decimal(text)
     except InvalidOperation:
         return None
     # "NaN" and "Infinity" parse as Decimal but are not useful numbers here.
     return number if number.is_finite() else None
+
+
+def _same_value(expected: Any, actual: Any) -> bool:
+    # Most values are identical as written, so skip the costlier normalising for them.
+    # The type check keeps True and 1 different.
+    if type(expected) is type(actual) and expected == actual:
+        return True
+    return normalise(expected) == normalise(actual)
 
 
 def _index_by_key(records: Iterable[Record], key: str, source: str) -> dict[Any, tuple[str, Record]]:
@@ -72,7 +82,7 @@ def _index_by_key(records: Iterable[Record], key: str, source: str) -> dict[Any,
         written_key = "" if raw_key is None else str(raw_key).strip()
         if not written_key:
             raise ValueError(f"Row {row_number} in {source} has an empty {key!r} value")
-        normalised_key = normalise(record[key])
+        normalised_key = normalise(raw_key)
         if normalised_key in indexed:
             first_seen = indexed[normalised_key][0]
             raise DuplicateKeyError(
@@ -112,7 +122,7 @@ def compare_records(expected: Iterable[Record], actual: Iterable[Record], key: s
         for field in _field_names(expected_row, actual_row, key):
             expected_value = expected_row.get(field)
             actual_value = actual_row.get(field)
-            if normalise(expected_value) != normalise(actual_value):
+            if not _same_value(expected_value, actual_value):
                 mismatched.append(FieldMismatch(written_key, field, expected_value, actual_value))
 
     return ComparisonResult(missing=missing, unexpected=unexpected, mismatched=mismatched)
