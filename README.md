@@ -65,6 +65,7 @@ When a UI test fails, the error message explains what was expected and a full-pa
 │   ├── utils/money.py             # "$29.99" -> Decimal("29.99")
 │   └── tests/
 │       ├── conftest.py            # browser/page fixtures, screenshot on failure
+│       ├── test_money.py          # unit tests for utils/money.py (no browser)
 │       ├── test_login.py          # scenario 1
 │       ├── test_sorting.py        # scenario 2
 │       ├── test_checkout.py       # scenario 3
@@ -74,7 +75,7 @@ When a UI test fails, the error message explains what was expected and a full-pa
 │   ├── loader.py                  # load_csv()
 │   ├── run_compare.py             # runs the comparison on the sample data
 │   ├── data/expected.csv, actual.csv
-│   └── tests/test_compare.py
+│   └── tests/test_compare.py, test_loader.py
 ├── pytest.ini
 └── requirements.txt
 ```
@@ -115,7 +116,7 @@ The browser is shared, but each test gets a new browser context: separate cookie
 1. **Login (data-driven):** one test, with 3 cases loaded from `ui_automation/data/login_cases.json`.
    - The successful case checks that the user reached the product list and no error is shown.
    - The two failing cases check the exact error text, and that the user is still on the login screen.
-2. **Sorting:** chooses "Price (low to high)", reads all prices from the page, and checks the list equals its sorted copy. There are no hard-coded prices. It also checks that there are at least 2 prices, so an empty page can't pass.
+2. **Sorting:** chooses "Price (low to high)", reads all prices from the page, and checks the list equals the original prices in sorted order, so a product lost or repeated by sorting is also caught. There are no hard-coded prices. It also checks that there are at least 2 prices, so an empty page can't pass.
 3. **Checkout totals:**
    - Adds the first two products, remembering their names and prices.
    - Checks the cart badge shows 2, then checks out with test customer details.
@@ -187,10 +188,11 @@ The unit tests in `data_compare/tests/test_compare.py` cover these rules and the
 
 **Part 2:**
 
-- **Numbers:** any value that parses as a finite number is compared as a number. So `007` and `7` would be equal. Values like `NaN` are treated as text.
+- **Numbers:** any value that parses as a finite number is compared as a number. So `007` and `7` would be equal. Values like `NaN` or `1_000` are treated as text.
 - **Keys** are matched with the same rule as values, ignoring outer spaces and case. So `P1001` and `" p1001 "` are the same key, and two such keys in one file count as a duplicate. The report shows keys as they were written.
 - **Columns:** if a field exists in only one of the two rows, it is reported as a mismatch, with `None` for the missing side. Empty text is not treated as equal to a missing field.
 - **Key column name:** the key column name must match exactly. CSV header names have their outer spaces removed.
+- **CSV errors:** a repeated column name, or a row with more values than columns (usually an unquoted comma), raises a `ValueError`.
 - **Row errors:** a row without the key column, or with an empty key, raises a `ValueError` naming the row number and input.
 
 ## What I would improve with more time
