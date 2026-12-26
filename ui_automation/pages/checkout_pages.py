@@ -1,6 +1,5 @@
 """The three checkout screens: your information, overview and complete."""
 
-import re
 from decimal import Decimal
 
 from playwright.sync_api import Page, expect
@@ -20,7 +19,7 @@ class CheckoutInfoPage(BasePage):
         self.continue_button = page.get_by_test_id("continue")
 
     def expect_loaded(self) -> None:
-        expect(self.page).to_have_url(re.compile(r"/checkout-step-one\.html$"))
+        expect(self.page).to_have_url(self.PATH)
         expect(self.first_name_input).to_be_visible()
 
     def submit(self, first_name: str, last_name: str, postal_code: str) -> "CheckoutOverviewPage":
@@ -45,7 +44,7 @@ class CheckoutOverviewPage(BasePage):
         self.finish_button = page.get_by_test_id("finish")
 
     def expect_loaded(self) -> None:
-        expect(self.page).to_have_url(re.compile(r"/checkout-step-two\.html$"))
+        expect(self.page).to_have_url(self.PATH)
         expect(self.total_label).to_be_visible()
 
     def names(self) -> list[str]:
@@ -75,5 +74,5 @@ class CheckoutCompletePage(BasePage):
         self.header = page.get_by_test_id("complete-header")
 
     def expect_loaded(self) -> None:
-        expect(self.page).to_have_url(re.compile(r"/checkout-complete\.html$"))
+        expect(self.page).to_have_url(self.PATH)
         expect(self.header).to_be_visible()

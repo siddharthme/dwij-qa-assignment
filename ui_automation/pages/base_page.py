@@ -4,6 +4,7 @@ from playwright.sync_api import Locator, Page
 class BasePage:
     """Shared parts of every screen: the page handle and the header cart."""
 
+    # Relative to the context's base URL, both in open() and in to_have_url(self.PATH).
     PATH = "/"
 
     def __init__(self, page: Page):

@@ -1,4 +1,3 @@
-import re
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
@@ -40,7 +39,7 @@ class InventoryPage(BasePage):
 
         Each check retries until it passes or the timeout ends; there is no sleep.
         """
-        expect(self.page).to_have_url(re.compile(r"/inventory\.html$"), timeout=timeout)
+        expect(self.page).to_have_url(self.PATH, timeout=timeout)
         expect(self.title).to_have_text("Products", timeout=timeout)
         expect(self.items.first).to_be_visible(timeout=timeout)
 

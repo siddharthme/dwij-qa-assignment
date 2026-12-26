@@ -1,5 +1,3 @@
-import re
-
 from playwright.sync_api import Page, expect
 
 from ui_automation.pages.base_page import BasePage
@@ -15,7 +13,7 @@ class CartPage(BasePage):
         self.checkout_button = page.get_by_test_id("checkout")
 
     def expect_loaded(self) -> None:
-        expect(self.page).to_have_url(re.compile(r"/cart\.html$"))
+        expect(self.page).to_have_url(self.PATH)
         expect(self.checkout_button).to_be_visible()
 
     def start_checkout(self) -> CheckoutInfoPage:

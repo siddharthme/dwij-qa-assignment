@@ -7,10 +7,11 @@
 """
 
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import Browser, Page, expect, sync_playwright
+from playwright.sync_api import Browser, Error, Page, expect, sync_playwright
 
 from ui_automation.config.settings import settings
 from ui_automation.pages.inventory_page import InventoryPage
@@ -20,7 +21,7 @@ SCREENSHOT_DIR = Path("artifacts") / "screenshots"
 
 
 @pytest.fixture(scope="session")
-def browser() -> Browser:
+def browser() -> Iterator[Browser]:
     with sync_playwright() as playwright:
         # Sauce Demo marks elements with data-test="...", so get_by_test_id() uses it.
         playwright.selectors.set_test_id_attribute("data-test")
@@ -31,7 +32,7 @@ def browser() -> Browser:
 
 
 @pytest.fixture
-def page(browser: Browser) -> Page:
+def page(browser: Browser) -> Iterator[Page]:
     context = browser.new_context(base_url=settings.base_url)
     context.set_default_timeout(settings.timeout_ms)
     page = context.new_page()
@@ -66,5 +67,10 @@ def pytest_runtest_makereport(item, call):
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
     file_name = re.sub(r"[^A-Za-z0-9_.-]+", "_", item.nodeid) + ".png"
     path = SCREENSHOT_DIR / file_name
-    page.screenshot(path=str(path), full_page=True)
+    try:
+        page.screenshot(path=str(path), full_page=True)
+    except Error as error:
+        # An error raised here would abort the whole run and hide the real failure.
+        report.sections.append(("Screenshot", f"Could not be saved: {error}"))
+        return
     report.sections.append(("Screenshot", f"Saved to {path}"))
